@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 600">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#41231b"/>
+      <stop offset="1" stop-color="#ff7e5f"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="600" fill="url(#g)"/>
+  <rect x="120" y="260" width="960" height="200" rx="24" fill="#ffffff12"/>
+  <text x="140" y="350" font-family="Arial, Helvetica, sans-serif" font-size="56" fill="#ffffffd0">Skin Care</text>
+  <text x="140" y="410" font-family="Arial, Helvetica, sans-serif" font-size="28" fill="#ffffffa8">Dermatology • Aesthetics • Glow</text>
+</svg>
+
+

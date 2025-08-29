@@ -1,0 +1,242 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite" // Use PostgreSQL in production; sqlite for local dev bootstrap
+  url      = env("DATABASE_URL")
+}
+
+enum ProviderType {
+  HOSPITAL
+  CLINIC
+}
+
+enum PricingType {
+  FIXED
+  STARTING_FROM
+  TIERED
+}
+
+enum Role {
+  ADMIN
+  EDITOR
+  SUPPORT
+  SALES
+  VENDOR_OWNER
+  VENDOR_EDITOR
+  CUSTOMER
+}
+
+enum EntityType {
+  PROVIDER
+  DOCTOR
+  PACKAGE
+}
+
+enum LeadStatus {
+  NEW
+  IN_PROGRESS
+  WON
+  LOST
+}
+
+enum ReviewStatus {
+  PENDING
+  PUBLISHED
+  REJECTED
+}
+
+model User {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  name      String?
+  role      Role     @default(CUSTOMER)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  vendor    VendorUser?
+}
+
+model VendorUser {
+  id         String   @id @default(cuid())
+  userId     String   @unique
+  user       User     @relation(fields: [userId], references: [id])
+  providerId String
+  provider   Provider @relation(fields: [providerId], references: [id])
+}
+
+model Service {
+  id        String    @id @default(cuid())
+  slug      String    @unique
+  name      String
+  parentId  String?
+  parent    Service?  @relation("ServiceChildren", fields: [parentId], references: [id])
+  children  Service[] @relation("ServiceChildren")
+  createdAt DateTime  @default(now())
+  providers ProviderService[]
+}
+
+model Accreditation {
+  id    String @id @default(cuid())
+  code  String @unique
+  title String
+  providers ProviderAccreditation[]
+}
+
+model Provider {
+  id              String                @id @default(cuid())
+  slug            String                @unique
+  name            String
+  type            ProviderType          @default(CLINIC)
+  country         String
+  city            String?
+  address         String?
+  lat             Float?
+  lng             Float?
+  phones          Json?
+  emails          Json?
+  languages       Json?
+  website         String?
+  description     String?
+  mediaJSON       Json?
+  logoUrl         String?
+  ratingAvg       Float?                @default(0)
+  reviewsCount    Int?                  @default(0)
+  verified        Boolean               @default(false)
+  status          String                @default("draft") // draft|review|published|disabled
+  deletedAt       DateTime?
+  services        ProviderService[]
+  accreditations  ProviderAccreditation[]
+  doctors         ProviderDoctor[]
+  packages        Package[]
+  reviews         Review[]
+  createdAt       DateTime              @default(now())
+  updatedAt       DateTime              @updatedAt
+  vendorUsers     VendorUser[]
+}
+
+model ProviderService {
+  id         String   @id @default(cuid())
+  providerId String
+  serviceId  String
+  provider   Provider @relation(fields: [providerId], references: [id])
+  service    Service  @relation(fields: [serviceId], references: [id])
+  @@unique([providerId, serviceId])
+}
+
+model ProviderAccreditation {
+  id             String         @id @default(cuid())
+  providerId     String
+  accreditationId String
+  provider       Provider       @relation(fields: [providerId], references: [id])
+  accreditation  Accreditation  @relation(fields: [accreditationId], references: [id])
+  @@unique([providerId, accreditationId])
+}
+
+model Doctor {
+  id          String          @id @default(cuid())
+  slug        String          @unique
+  fullName    String
+  title       String?
+  photoUrl    String?
+  bio         String?
+  languages   Json?
+  ratingAvg   Float?          @default(0)
+  specialties DoctorSpecialty[]
+  providers   ProviderDoctor[]
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+}
+
+model DoctorSpecialty {
+  id       String @id @default(cuid())
+  doctorId String
+  title    String
+  doctor   Doctor @relation(fields: [doctorId], references: [id])
+}
+
+model ProviderDoctor {
+  id         String   @id @default(cuid())
+  providerId String
+  doctorId   String
+  provider   Provider @relation(fields: [providerId], references: [id])
+  doctor     Doctor   @relation(fields: [doctorId], references: [id])
+  @@unique([providerId, doctorId])
+}
+
+model Package {
+  id          String      @id @default(cuid())
+  slug        String      @unique
+  providerId  String
+  provider    Provider    @relation(fields: [providerId], references: [id])
+  title       String
+  pricingType PricingType @default(STARTING_FROM)
+  priceFrom   Int?
+  currency    String?
+  includes    Json?
+  excludes    Json?
+  duration    String?
+  mediaJSON   Json?
+  images      Json?
+  active      Boolean     @default(false)
+  deletedAt   DateTime?
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+}
+
+model Lead {
+  id           String     @id @default(cuid())
+  entityType   EntityType
+  entityId     String
+  name         String
+  email        String
+  phone        String?
+  message      String?
+  kvkkConsent  Boolean    @default(false)
+  filesJSON    Json?
+  providerId   String?
+  packageId    String?
+  dateFrom     DateTime?
+  dateTo       DateTime?
+  status       LeadStatus @default(NEW)
+  createdAt    DateTime   @default(now())
+}
+
+model Review {
+  id         String       @id @default(cuid())
+  entityType EntityType
+  entityId   String
+  userEmail  String
+  userName   String?
+  userCountry String?
+  rating     Int
+  text       String?
+  status     ReviewStatus @default(PENDING)
+  deletedAt  DateTime?
+  createdAt  DateTime     @default(now())
+  
+  // Relations
+  provider   Provider?    @relation(fields: [entityId], references: [id])
+}
+
+model MetricsEvent {
+  id         String   @id @default(cuid())
+  type       String
+  entityType EntityType?
+  entityId   String?
+  metaJSON   Json?
+  ip         String?
+  createdAt  DateTime @default(now())
+}
+
+model ImportJob {
+  id          String   @id @default(cuid())
+  type        String
+  status      String   @default("pending")
+  fileUrl     String?
+  mappingJSON Json?
+  reportJSON  Json?
+  createdAt   DateTime @default(now())
+}
+
+

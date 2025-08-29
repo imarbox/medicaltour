@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 600">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1f2b62"/>
+      <stop offset="1" stop-color="#3a65ff"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="600" fill="url(#g)"/>
+  <circle cx="980" cy="120" r="90" fill="#ffffff20"/>
+  <rect x="120" y="260" width="960" height="200" rx="24" fill="#ffffff12"/>
+  <text x="140" y="350" font-family="Arial, Helvetica, sans-serif" font-size="56" fill="#ffffffd0">Hair Transplant</text>
+  <text x="140" y="410" font-family="Arial, Helvetica, sans-serif" font-size="28" fill="#ffffffa8">Premium clinics • FUE / DHI • Natural results</text>
+</svg>
+
+
